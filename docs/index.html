@@ -647,7 +647,8 @@ function fit(){
   let scale=available/width;
   if(zoom.value==="auto"){
     const cap=expanded() ? maxH : Math.min(maxH,Math.max(278,innerHeight*.45));
-    scale=Math.max(.033,Math.min(scale,cap/h));
+    const minimum=expanded() && !edition ? Math.min(.049,available/7000,cap/h) : .033;
+    scale=Math.max(.033,minimum,Math.min(scale,cap/h));
   } else if(zoom.value==="fit"){
     scale=Math.min(scale,maxH/h);
   } else if(zoom.value!=="width"){
@@ -668,6 +669,8 @@ function fit(){
 function pinLabels(){
   if(!layout || !paper.clientWidth)return;
   const dx=leaf.scrollLeft*layout.box[2]/paper.clientWidth;
+  // Only mask the scrolling staff. At the left edge, leave braces intact.
+  $("labels").firstElementChild.style.visibility=dx?"visible":"hidden";
   $("labels").setAttribute("transform","translate("+Math.round(dx)+" 0)");
 }
 leaf.addEventListener("scroll",pinLabels,{passive:true});
